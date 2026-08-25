@@ -1,26 +1,21 @@
 name: Beta Build
-
 on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
-
 jobs:
   build:
     name: Build Beta
     runs-on: macos-26
-
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           submodules: recursive
-
       - name: Build
         run: |
           make
-
       - name: Update Beta Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -41,15 +36,13 @@ jobs:
           echo "### Commit SHA: ${{ github.sha }}" >> release_notes.md
           
           cat release_notes.md
-
           gh release delete beta --cleanup-tag -y || true
           
-          gh release create beta "packages/Ksign.ipa" \
+          gh release create beta "packages/KiraStore.ipa" \
             --title "Latest Beta Build" \
             --notes "$(cat release_notes.md)" \
             --prerelease \
             --target ${{ github.sha }}
-
       - name: Notify Discord
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
@@ -58,7 +51,7 @@ jobs:
           
           REPO="${{ github.repository }}"
           TAG="beta"
-          FILENAME="Ksign.ipa"
+          FILENAME="KiraStore.ipa"
           
           DOWNLOAD_URL="https://github.com/$REPO/releases/download/$TAG/$FILENAME"
           RELEASE_URL="https://github.com/$REPO/releases/tag/$TAG"
@@ -70,7 +63,6 @@ jobs:
             --arg download_url "$DOWNLOAD_URL" \
             --arg release_url "$RELEASE_URL" \
             '{content: "**New Beta Released!**\n\nChanges: `\($commit_msg)`\n\n[**Download IPA**](\($download_url))\n[View Release](\($release_url))"}' > discord_payload.json
-
           curl -v \
             -H "Content-Type: application/json" \
             -d @discord_payload.json \
