@@ -17,6 +17,43 @@
 
 require 'xcodeproj'
 
+# ---------------------------------------------------------------------------
+# ترقيع (Monkey-patch) ضروري لمشروعك تحديداً:
+#
+# مشروع Ksign.xcodeproj يستخدم "المجموعات المتزامنة" (Synchronized Groups —
+# ميزة Xcode 16+) وفيه استثناءات عضوية (Membership Exception Sets) تُشير
+# لـ Resources Build Phase. مكتبة xcodeproj (gem) الحالية (1.28.1) ما زالت
+# ما تدعم هذا الشكل وتفشل بمجرد محاولة فتح المشروع بخطأ:
+#   "[Xcodeproj] Type checking error: got `PBXResourcesBuildPhase` ...
+#    owner class: `PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet`"
+#
+# هذا خطأ معروف بمكتبة xcodeproj نفسها (راجع القضية #838 على GitHub)، وما
+# إله علاقة بسكربتنا أو بمشروعك. الحل: نتجاوز فحص النوع لهذه الحالة تحديداً
+# فقط (بدون التأثير على أي تحقق آخر)، لأن هذي الاستثناءات أصلاً موجودة
+# ومضبوطة صح من Xcode نفسه ولا نحتاج نعدلها — نحتاج فقط نقدر نفتح ونحفظ
+# المشروع بدون ما تفشل عملية القراءة.
+Xcodeproj::Project::Object::AbstractObjectAttribute.class_eval do
+  alias_method :__ksign_original_validate_value, :validate_value
+  def validate_value(value)
+    __ksign_original_validate_value(value)
+  rescue RuntimeError => e
+    raise unless e.message.include?('MembershipExceptionSet')
+    warn "⚠️ تجاوزت فحص نوع غير مدعوم بعد بمكتبة xcodeproj (Xcode 16+ synchronized group exception) — لا يؤثر على البناء."
+    value
+  end
+end
+
+# ترقيع ثانٍ لنفس السبب: عند حفظ المشروع (project.save) مكتبة xcodeproj تحاول
+# تكوين تعليق توضيحي (annotation) لنفس النوع من الكائنات وتستدعي `.name` على
+# Build Phase ما عنده هذي الخاصية أصلاً (قضية #12824 المعروفة بالمكتبة)،
+# فتفشل بـ NoMethodError. نتجاوزها بنفس الطريقة — لا تؤثر على محتوى المشروع.
+if defined?(Xcodeproj::Project::Object::PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet)
+  Xcodeproj::Project::Object::PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet.class_eval do
+    define_method(:display_name) { 'Exceptions' }
+  end
+end
+# ---------------------------------------------------------------------------
+
 PROJECT_PATH  = 'Ksign.xcodeproj'
 HOST_TARGET   = 'Ksign'
 WIDGET_TARGET = 'KsignWidgetExtension'
