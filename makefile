@@ -26,7 +26,11 @@ deps:
 	rm -f deps/server.key1 deps/server.key2
 	echo "*.backloop.dev" > deps/commonName.txt
 
-$(SCHEMES): deps
+widget:
+	gem list -i xcodeproj > /dev/null 2>&1 || gem install xcodeproj --no-document
+	ruby scripts/add_widget_extension.rb
+
+$(SCHEMES): deps widget
 	xcodebuild \
 	    -project Ksign.xcodeproj \
 	    -scheme "$@" \
@@ -71,7 +75,7 @@ $(SCHEMES): deps
 
 	chmod -R 0755 "$(STAGE)/Payload/$(APP_NAME).app"
 	rm -rf "$(STAGE)/Payload/$(APP_NAME).app/_CodeSignature"
-	codesign --force --sign - --timestamp=none "$(STAGE)/Payload/$(APP_NAME).app"
+	codesign --force --deep --sign - --timestamp=none "$(STAGE)/Payload/$(APP_NAME).app"
 
 	ln -sf "$(STAGE)/Payload" Payload
 
