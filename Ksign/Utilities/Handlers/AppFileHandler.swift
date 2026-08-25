@@ -62,7 +62,7 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
         if let download = _download {
             await MainActor.run {
                 download.unpackageProgress = 0.1
-                if DownloadManager.shared.isManualDownload(download.id), #available(iOS 16.1, *) {
+                if DownloadManager.shared.isManualDownload(download.id), #available(iOS 16.2, *) {
                     LiveActivityManager.shared.update(
                         id: download.id,
                         stage: .unpackaging,

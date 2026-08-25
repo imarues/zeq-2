@@ -11,7 +11,7 @@ import ActivityKit
 import WidgetKit
 import SwiftUI
 
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 struct KsignLiveActivity: Widget {
 	var body: some WidgetConfiguration {
 		ActivityConfiguration(for: KsignActivityAttributes.self) { context in
@@ -87,7 +87,7 @@ struct KsignLiveActivity: Widget {
 
 // MARK: - بطاقة شاشة القفل الكاملة
 
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 private struct LockScreenLiveActivityView: View {
 	let context: ActivityViewContext<KsignActivityAttributes>
 

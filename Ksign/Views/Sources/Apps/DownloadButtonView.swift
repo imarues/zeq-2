@@ -253,7 +253,7 @@ struct DownloadButtonView: View {
 
 		// ✅ ابدأ الجزيرة التفاعلية لعملية التثبيت السحابي (coco)
 		let liveActivityId = "CocoCloudInstall_\(app.currentUniqueId)"
-		if #available(iOS 16.1, *) {
+		if #available(iOS 16.2, *) {
 			LiveActivityManager.shared.start(
 				id: liveActivityId,
 				appName: displayName,
@@ -273,7 +273,7 @@ struct DownloadButtonView: View {
 					signingStatus = status
 					// ✅ حدّث الجزيرة التفاعلية حسب مرحلة النص القادم من الخدمة
 					// (coco لا يرسل نسبة حقيقية، فنقدّر تقدّماً مرحلياً منطقياً)
-					if #available(iOS 16.1, *) {
+					if #available(iOS 16.2, *) {
 						let (stage, progress) = Self._cocoStage(for: status)
 						LiveActivityManager.shared.update(
 							id: liveActivityId,
@@ -293,7 +293,7 @@ struct DownloadButtonView: View {
 
 					switch result {
 					case .success(let itmsURL):
-						if #available(iOS 16.1, *) {
+						if #available(iOS 16.2, *) {
 							LiveActivityManager.shared.end(id: liveActivityId, stage: .completed)
 						}
 						if let url = URL(string: itmsURL) {
@@ -302,7 +302,7 @@ struct DownloadButtonView: View {
 					case .failure(let error):
 						signingError = error.localizedDescription
 						showError = true
-						if #available(iOS 16.1, *) {
+						if #available(iOS 16.2, *) {
 							LiveActivityManager.shared.end(
 								id: liveActivityId,
 								stage: .failed,

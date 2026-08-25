@@ -125,7 +125,7 @@ class DownloadManager: NSObject, ObservableObject {
             DispatchQueue.main.async {
                 SigningToastManager.shared.showDownload(fileName: url.lastPathComponent)
                 // ✅ ابدأ الجزيرة التفاعلية (Dynamic Island) لعرض تقدّم التحميل
-                if #available(iOS 16.1, *) {
+                if #available(iOS 16.2, *) {
                     LiveActivityManager.shared.start(
                         id: id,
                         appName: url.lastPathComponent,
@@ -224,7 +224,7 @@ class DownloadManager: NSObject, ObservableObject {
         download.resumeData = nil
         download.task?.cancel()
         _endBgTask(for: download.id)   // ✅ أنهِ الـ background task
-        if isManualDownload(download.id), #available(iOS 16.1, *) {
+        if isManualDownload(download.id), #available(iOS 16.2, *) {
             LiveActivityManager.shared.cancel(id: download.id)
         }
         if let index = downloads.firstIndex(where: { $0.id == download.id }) {
@@ -304,7 +304,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 					DownloadManager.shared.downloads.remove(at: index)
 				}
 				// ✅ أنهِ الجزيرة التفاعلية لهذا التحميل (نجاح أو فشل)
-				if let dl = dl, DownloadManager.shared.isManualDownload(dl.id), #available(iOS 16.1, *) {
+				if let dl = dl, DownloadManager.shared.isManualDownload(dl.id), #available(iOS 16.2, *) {
 					LiveActivityManager.shared.end(
 						id: dl.id,
 						stage: err == nil ? .completed : .failed,
@@ -381,7 +381,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
                 BackgroundTaskManager.shared.updateProgress(for: download.id, progress: download.overallProgress)
             }
             // ✅ حدّث الجزيرة التفاعلية إن كان هذا تحميلاً يدوياً
-            if self.isManualDownload(download.id), #available(iOS 16.1, *) {
+            if self.isManualDownload(download.id), #available(iOS 16.2, *) {
                 LiveActivityManager.shared.update(
                     id: download.id,
                     stage: .downloading,

@@ -42,7 +42,7 @@ puts "➕ إنشاء هدف '#{WIDGET_TARGET}' ببندل آيدي: #{widget_bun
 
 # MARK: - إنشاء الهدف
 
-widget_target = project.new_target(:app_extension, WIDGET_TARGET, :ios, '16.1')
+widget_target = project.new_target(:app_extension, WIDGET_TARGET, :ios, '16.2')
 
 # MARK: - إضافة ملفات مصدر الودجت (KsignWidget/*.swift) + الملف المشترك
 
@@ -77,7 +77,7 @@ widget_target.build_configurations.each do |config|
   config.build_settings['INFOPLIST_FILE']             = "#{WIDGET_DIR}/Info.plist"
   config.build_settings['GENERATE_INFOPLIST_FILE']    = 'NO'
   config.build_settings['SWIFT_VERSION']              = '5.0'
-  config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']  = '16.1'
+  config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']  = '16.2'
   config.build_settings['TARGETED_DEVICE_FAMILY']      = '1,2'
   config.build_settings['SKIP_INSTALL']                = 'YES'
   config.build_settings['CODE_SIGNING_ALLOWED']        = 'NO'

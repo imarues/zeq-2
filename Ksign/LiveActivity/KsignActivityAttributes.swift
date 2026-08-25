@@ -60,7 +60,7 @@ enum KsignActivityStage: String, Codable, Hashable {
 	}
 }
 
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 struct KsignActivityAttributes: ActivityAttributes {
 	public struct ContentState: Codable, Hashable {
 		/// النسبة المئوية 0.0 ... 1.0
