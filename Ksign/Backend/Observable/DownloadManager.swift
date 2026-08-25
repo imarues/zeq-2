@@ -124,16 +124,18 @@ class DownloadManager: NSObject, ObservableObject {
         if isManualDownload(id) {
             DispatchQueue.main.async {
                 SigningToastManager.shared.showDownload(fileName: url.lastPathComponent)
-                // ✅ ابدأ الجزيرة التفاعلية (Dynamic Island) لعرض تقدّم التحميل
-                if #available(iOS 16.2, *) {
-                    LiveActivityManager.shared.start(
-                        id: id,
-                        appName: url.lastPathComponent,
-                        kind: .download,
-                        stage: .preparing,
-                        progress: 0
-                    )
-                }
+            }
+        }
+        // ✅ ابدأ الجزيرة التفاعلية (Dynamic Island) لكل تحميل (متجر أو يدوي)
+        DispatchQueue.main.async {
+            if #available(iOS 16.2, *) {
+                LiveActivityManager.shared.start(
+                    id: id,
+                    appName: url.lastPathComponent,
+                    kind: .download,
+                    stage: .preparing,
+                    progress: 0
+                )
             }
         }
         // ✅ أبدأ UIBackgroundTask كحماية إضافية أثناء بدء الطلب
@@ -224,7 +226,7 @@ class DownloadManager: NSObject, ObservableObject {
         download.resumeData = nil
         download.task?.cancel()
         _endBgTask(for: download.id)   // ✅ أنهِ الـ background task
-        if isManualDownload(download.id), #available(iOS 16.2, *) {
+        if #available(iOS 16.2, *) {
             LiveActivityManager.shared.cancel(id: download.id)
         }
         if let index = downloads.firstIndex(where: { $0.id == download.id }) {
@@ -304,7 +306,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 					DownloadManager.shared.downloads.remove(at: index)
 				}
 				// ✅ أنهِ الجزيرة التفاعلية لهذا التحميل (نجاح أو فشل)
-				if let dl = dl, DownloadManager.shared.isManualDownload(dl.id), #available(iOS 16.2, *) {
+				if let dl = dl, #available(iOS 16.2, *) {
 					LiveActivityManager.shared.end(
 						id: dl.id,
 						stage: err == nil ? .completed : .failed,
@@ -381,7 +383,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
                 BackgroundTaskManager.shared.updateProgress(for: download.id, progress: download.overallProgress)
             }
             // ✅ حدّث الجزيرة التفاعلية إن كان هذا تحميلاً يدوياً
-            if self.isManualDownload(download.id), #available(iOS 16.2, *) {
+            if #available(iOS 16.2, *) {
                 LiveActivityManager.shared.update(
                     id: download.id,
                     stage: .downloading,
