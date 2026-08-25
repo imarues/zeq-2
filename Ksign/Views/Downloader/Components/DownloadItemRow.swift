@@ -125,7 +125,7 @@ struct DownloadItemRow: View {
         Button {
             importIpaToLibrary(item)
         } label: {
-            Label(.localized("Import to Library"), systemImage: "square.grid.2x2.fill")
+            Label(.localized("Import to Library"), systemImage: "signature")
         }
         
         Button {
@@ -154,7 +154,7 @@ struct DownloadItemRow: View {
         Button(role: .cancel) {
             importIpaToLibrary(item)
         } label: {
-            Label(.localized("Import"), systemImage: "square.grid.2x2.fill")
+            Label(.localized("Import"), systemImage: "signature")
         }
     }
 }

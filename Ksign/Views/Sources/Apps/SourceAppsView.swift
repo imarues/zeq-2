@@ -42,7 +42,7 @@ struct SourceAppsView: View {
     
     private var _navigationTitle: String {
         if fromAppStore {
-            return .localized("App Store")
+            return "KiraStore"
         } else if object.count == 1 {
             return object[0].name ?? .localized("Unknown")
         } else {
@@ -63,18 +63,14 @@ struct SourceAppsView: View {
     // MARK: Body
     var body: some View {
         ZStack {
-            if
-                let _sources,
-                !_sources.isEmpty
-            {
+            if let _sources, !_sources.isEmpty {
                 SourceAppsTableRepresentableView(
                     sources: _sources,
                     searchText: $_searchText,
                     sortOption: $_sortOption,
                     sortAscending: $_sortAscending,
-                    onSelect: {self._selectedRoute = $0}
+                    onSelect: { self._selectedRoute = $0 }
                 )
-                .ignoresSafeArea()
             } else {
                 if #available(iOS 17, *) {
                     ContentUnavailableView {
@@ -83,46 +79,26 @@ struct SourceAppsView: View {
                     } description: {
                         Text(.localized("Stuck? Check if you have any sources added."))
                     }
+                } else {
+                    ProgressView()
                 }
-                else { ProgressView() }
             }
         }
         .navigationTitle(_navigationTitle)
         .searchable(text: $_searchText, placement: .platform())
-        .toolbarTitleMenu {
-            if
-                let _sources,
-                _sources.count == 1
-            {
-                if let url = _sources[0].website {
-                    Button(.localized("Visit Website"), systemImage: "globe") {
-                        UIApplication.open(url)
-                    }
-                }
-                
-                if let url = _sources[0].patreonURL {
-                    Button(.localized("Visit Patreon"), systemImage: "dollarsign.circle") {
-                        UIApplication.open(url)
-                    }
-                }
-            }
-            
-            Divider()
-            
-            Button(.localized("Copy"), systemImage: "doc.on.doc") {
-                UIPasteboard.general.string = object.map {
-                    $0.sourceURL!.absoluteString
-                }.joined(separator: "\n")
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
-            }
-        }
+
+        // مهم:
+        // تم حذف toolbarTitleMenu بالكامل حتى لا تظهر:
+        // زيارة الموقع / نسخ
+        // لأن هذه القائمة كانت تكشف أو تنسخ روابط المصادر.
+
         .toolbar {
             if fromAppStore {
                 ToolbarItem(placement: .topBarLeading) {
                     NavigationLink {
                         SourcesView()
                     } label: {
-                        Text(.localized("Sources"))
+                        Text("المصادر")
                     }
                 }
             }
@@ -133,6 +109,7 @@ struct SourceAppsView: View {
                 placement: .topBarTrailing
             ) {
                 Task {
+                    viewModel.clearCache()
                     await viewModel.fetchSources(_allSources, refresh: true)
                 }
             }
@@ -155,13 +132,15 @@ struct SourceAppsView: View {
         .onChange(of: viewModel.isFinished) { _ in
             _load()
         }
+        .onChange(of: viewModel.sources) { _ in
+            _load()
+        }
         .onChange(of: _sortOption) { newValue in
             _sortOptionRawValue = newValue.rawValue
         }
         .navigationDestinationIfAvailable(item: $_selectedRoute) { route in
             SourceAppsDetailView(source: route.source, app: route.app)
         }
-        
     }
     
     private func _load() {

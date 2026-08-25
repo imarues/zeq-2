@@ -7,6 +7,7 @@
 
 import SwiftUI
 import NimbleViews
+import UniformTypeIdentifiers
 
 // MARK: - View
 struct SigningTweaksView: View {
@@ -88,7 +89,7 @@ struct SigningTweaksView: View {
 		}
 		.sheet(isPresented: $_isAddingPresenting) {
 			FileImporterRepresentableView(
-				allowedContentTypes: [.item],
+				allowedContentTypes: UTType.tweakFiles,
 				allowsMultipleSelection: true,
 				onDocumentsPicked: { urls in
 					_importTweaks(urls: urls)
@@ -107,7 +108,7 @@ struct SigningTweaksView: View {
 		
         _tweaksInDirectory = files.filter { url in
             let ext = url.pathExtension.lowercased()
-            return ext == "dylib" || ext == "deb" || ext == "framework" || ext == "bundle"
+            return ext == "dylib" || ext == "deb" || ext == "framework"
         }
 		
 		_enabledTweaks = Set(options.injectionFiles)
@@ -124,7 +125,7 @@ struct SigningTweaksView: View {
             return
         }
         
-        let allowedExtensions = Set(["dylib", "deb", "framework", "bundle"]) 
+        let allowedExtensions = Set(["dylib", "deb", "framework"]) 
         
         for url in urls {
             let ext = url.pathExtension.lowercased()

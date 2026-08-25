@@ -51,6 +51,7 @@ struct SourceAppsCellView: View {
                     .padding(.top, 2)
             }
         }
+        .contentShape(Rectangle())
     }
     
     static func appDescription(app: ASRepository.App) -> String {

@@ -44,7 +44,7 @@
     <resources>
         <image name="ksign_extension.png" width="777" height="777"/>
         <namedColor name="AccentColor">
-            <color red="0.32549019607843138" green="0.58039215686274515" blue="0.96862745098039216" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.549" green="0.486" blue="0.941" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>

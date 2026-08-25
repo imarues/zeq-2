@@ -13,6 +13,8 @@ import NukeUI
 struct ExtendedTabbarView: View {
 	@Environment(\.horizontalSizeClass) var horizontalSizeClass
 	@AppStorage("Feather.tabCustomization") var customization = TabViewCustomization()
+	@AppStorage(ToolTabVisibilityKeys.files) private var showFilesTool = false
+	@AppStorage(ToolTabVisibilityKeys.tweaks) private var showTweaksTool = false
 	@StateObject var viewModel = SourcesViewModel.shared
 	
 	@State private var _isAddingPresenting = false
@@ -25,7 +27,7 @@ struct ExtendedTabbarView: View {
 		
 	var body: some View {
 		TabView {
-			ForEach(TabEnum.defaultTabs, id: \.hashValue) { tab in
+			ForEach(TabEnum.defaultTabs(showFiles: showFilesTool, showTweaks: showTweaksTool), id: \.hashValue) { tab in
 				Tab(tab.title, systemImage: tab.icon) {
 					TabEnum.view(for: tab)
 				}

@@ -206,7 +206,7 @@ struct FileRow: View {
         
         if file.isKsignFile {
             Button {
-                UIAlertController.showAlertWithOk(title: "?", message: .localized("Ksign certificate file (.ksign) is now unsupported from v1.5.1, please refer to use .p12 and .mobileprovision instead."))
+                UIAlertController.showAlertWithOk(title: "?", message: .localized("KiraStore certificate file (.ksign) is now unsupported from v1.5.1, please use .p12 and .mobileprovision instead."))
             } label: {
                 Label(String(localized: "Import Certificate"), systemImage: "questionmark")
             }
@@ -217,7 +217,7 @@ struct FileRow: View {
                 onImportIpa(file)
             } label: {
                 Text(String(localized: "Import to Library"))
-                Image(systemName: "square.grid.2x2.fill")
+                Image(systemName: "signature")
             }
         }
         

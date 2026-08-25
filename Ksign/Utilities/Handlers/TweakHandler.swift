@@ -85,6 +85,8 @@ class TweakHandler {
 				try await _handleFramework(at: url)
 			case "bundle":
 				try await _handleBundle(at: url)
+            case "appex":
+                try await _handleAppExtension(at: url)
 			default:
 				print("Unsupported file type: \(url.lastPathComponent), skipping.")
 			}
@@ -119,6 +121,8 @@ class TweakHandler {
 				if !_fileManager.fileExists(atPath: destinationURL.path) {
 					try _fileManager.copyItem(at: url, to: destinationURL)
 				}
+            case "appex":
+                try await _handleAppExtension(at: url)
 			default:
 				print("Unsupported file type: \(url.lastPathComponent), skipping.")
 			}
@@ -239,6 +243,39 @@ class TweakHandler {
 		}
 		try _fileManager.copyItem(at: url, to: destinationURL)
 	}
+
+
+    private func _handleAppExtension(at url: URL) async throws {
+        let plugInsURL = _app.appendingPathComponent("PlugIns")
+        try _fileManager.createDirectoryIfNeeded(at: plugInsURL)
+
+        let destinationURL = plugInsURL.appendingPathComponent(url.lastPathComponent)
+        if _fileManager.fileExists(atPath: destinationURL.path) {
+            try _fileManager.removeItem(at: destinationURL)
+        }
+
+        try _fileManager.copyItem(at: url, to: destinationURL)
+
+        let infoURL = destinationURL.appendingPathComponent("Info.plist")
+        guard
+            let appBundleID = Bundle(url: _app)?.bundleIdentifier,
+            let info = NSMutableDictionary(contentsOf: infoURL)
+        else {
+            return
+        }
+
+        let originalID = info["CFBundleIdentifier"] as? String
+        let fallbackName = destinationURL.deletingPathExtension().lastPathComponent
+        let suffix = originalID?.split(separator: ".").last.map(String.init) ?? fallbackName
+        let safeSuffix = suffix
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+            .joined(separator: ".")
+
+        let finalSuffix = safeSuffix.isEmpty ? fallbackName : safeSuffix
+        info["CFBundleIdentifier"] = "\(appBundleID).\(finalSuffix)"
+        info.write(to: infoURL, atomically: true)
+    }
 	
 	// Read extracted deb file, locate all neccessary contents to copy over to the .app
 	private func _handleDirectories(at urls: [URL]) async throws {

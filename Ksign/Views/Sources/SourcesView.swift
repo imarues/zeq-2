@@ -93,6 +93,7 @@ struct SourcesView: View {
 					.presentationDetents([.medium])
 			}
 			.refreshable {
+                viewModel.clearCache()
 				await viewModel.fetchSources(_sources, refresh: true)
 			}
 		}

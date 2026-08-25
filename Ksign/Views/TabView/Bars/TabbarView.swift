@@ -8,17 +8,35 @@
 import SwiftUI
 
 struct TabbarView: View {
-	@State private var selectedTab: TabEnum = .sources
+	@AppStorage(ToolTabVisibilityKeys.files) private var showFilesTool = false
+	@AppStorage(ToolTabVisibilityKeys.tweaks) private var showTweaksTool = false
+	@State private var selectedTab: TabEnum = .home
+
+	private var visibleTabs: [TabEnum] {
+		TabEnum.defaultTabs(showFiles: showFilesTool, showTweaks: showTweaksTool)
+	}
 
 	var body: some View {
 		TabView(selection: $selectedTab) {
-			ForEach(TabEnum.defaultTabs, id: \.hashValue) { tab in
+			ForEach(visibleTabs, id: \.hashValue) { tab in
 				TabEnum.view(for: tab)
 					.tabItem {
 						Label(tab.title, systemImage: tab.icon)
 					}
 					.tag(tab)
 			}
+		}
+		.onChange(of: showFilesTool) { _ in
+			ensureSelectedTabIsVisible()
+		}
+		.onChange(of: showTweaksTool) { _ in
+			ensureSelectedTabIsVisible()
+		}
+	}
+	
+	private func ensureSelectedTabIsVisible() {
+		if !visibleTabs.contains(selectedTab) {
+			selectedTab = visibleTabs.first ?? .settings
 		}
 	}
 }

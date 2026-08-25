@@ -117,7 +117,7 @@ private extension DownloaderView {
                 shareItem(selectedItem)
             }
             
-            Button("Import to Library") {
+            Button(String(localized: "Import to Library")) {
                 importIpaToLibrary(selectedItem)
             }
             

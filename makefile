@@ -1,6 +1,8 @@
-NAME := Ksign
+NAME := KiraStore
 PLATFORM := iphoneos
 SCHEMES := Ksign
+APP_NAME := KiraStore
+IPA_NAME := KiraStore
 TMP := $(TMPDIR)/$(NAME)
 STAGE := $(TMP)/stage
 APP := $(TMP)/Build/Products/Release-$(PLATFORM)
@@ -40,15 +42,38 @@ $(SCHEMES): deps
 	rm -rf "$(STAGE)/"
 	mkdir -p "$(STAGE)/Payload"
 
-	mv "$(APP)/$@.app" "$(STAGE)/Payload/$@.app"
+	mv "$(APP)/$(APP_NAME).app" "$(STAGE)/Payload/$(APP_NAME).app"
 
-	chmod -R 0755 "$(STAGE)/Payload/$@.app"
-	codesign --force --sign - --timestamp=none "$(STAGE)/Payload/$@.app"
+	cp deps/* "$(STAGE)/Payload/$(APP_NAME).app/" || true
 
-	cp deps/* "$(STAGE)/Payload/$@.app/" || true
+	# KiraStore JSON is now local only. No GitHub/raw download here.
+	# Put your full store file at: Ksign/Resources/kirastore-index.json
+	# Optional fallback: put kirastore-index.json in the repository root.
+	if [ -s "Ksign/Resources/kirastore-index.json" ]; then \
+		cp "Ksign/Resources/kirastore-index.json" "$(STAGE)/Payload/$(APP_NAME).app/kirastore-index.json"; \
+	elif [ -s "kirastore-index.json" ]; then \
+		cp "kirastore-index.json" "$(STAGE)/Payload/$(APP_NAME).app/kirastore-index.json"; \
+	else \
+		echo "ERROR: kirastore-index.json not found."; \
+		echo "Upload it to Ksign/Resources/kirastore-index.json before running make."; \
+		exit 1; \
+	fi
 
-	rm -rf "$(STAGE)/Payload/$@.app/_CodeSignature"
+	# Verify bundled KiraStore JSON exists and is valid before packaging.
+	test -s "$(STAGE)/Payload/$(APP_NAME).app/kirastore-index.json"
+	python3 -m json.tool "$(STAGE)/Payload/$(APP_NAME).app/kirastore-index.json" > /tmp/kirastore-index.check.json
+
+	mkdir -p "$(STAGE)/Payload/$(APP_NAME).app/signing-assets/iKiraPlus"
+
+	cp Ksign/signing-assets/iKiraPlus/cert.p12 "$(STAGE)/Payload/$(APP_NAME).app/signing-assets/iKiraPlus/"
+	cp Ksign/signing-assets/iKiraPlus/cert.mobileprovision "$(STAGE)/Payload/$(APP_NAME).app/signing-assets/iKiraPlus/"
+	cp Ksign/signing-assets/iKiraPlus/cert.txt "$(STAGE)/Payload/$(APP_NAME).app/signing-assets/iKiraPlus/"
+
+	chmod -R 0755 "$(STAGE)/Payload/$(APP_NAME).app"
+	rm -rf "$(STAGE)/Payload/$(APP_NAME).app/_CodeSignature"
+	codesign --force --sign - --timestamp=none "$(STAGE)/Payload/$(APP_NAME).app"
+
 	ln -sf "$(STAGE)/Payload" Payload
-	
+
 	mkdir -p packages
-	zip -r9 "packages/$@.ipa" Payload
+	zip -r9 "packages/$(IPA_NAME).ipa" Payload
