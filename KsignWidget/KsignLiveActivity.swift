@@ -51,25 +51,21 @@ struct KsignLiveActivity: Widget {
 					.padding(.horizontal, 4)
 				}
 			} compactLeading: {
-				// المنطقة الصغيرة اليسرى بجانب الكاميرا
+				// المنطقة الصغيرة اليسرى بجانب الكاميرا — أيقونة صغيرة تدل على نوع العملية
 				Image(systemName: context.state.stage.systemImage)
+					.font(.system(size: 13, weight: .semibold))
 					.foregroundStyle(.white)
+					.padding(.leading, 2)
 			} compactTrailing: {
-				// المنطقة الصغيرة اليمنى — نسبة مئوية مصغّرة كدائرة تقدّم
-				ZStack {
-					Circle()
-						.stroke(Color.white.opacity(0.25), lineWidth: 3)
-					Circle()
-						.trim(from: 0, to: max(context.state.progress, 0.02))
-						.stroke(Color.accentColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-						.rotationEffect(.degrees(-90))
-					Text("\(Int(context.state.progress * 100))")
-						.font(.system(size: 9, weight: .bold))
-						.foregroundStyle(.white)
-				}
-				.frame(width: 20, height: 20)
+				// ✅ المنطقة الصغيرة اليمنى — رقم النسبة المئوية واضح (يبين تلقائياً بدون ضغط)
+				Text("\(Int(context.state.progress * 100))%")
+					.font(.system(size: 13, weight: .bold, design: .rounded))
+					.foregroundStyle(.white)
+					.monospacedDigit()
+					.minimumScaleFactor(0.8)
+					.padding(.trailing, 2)
 			} minimal: {
-				// الشكل الأدنى عند وجود عدّة أنشطة بنفس الوقت
+				// الشكل الأدنى عند وجود عدّة أنشطة بنفس الوقت (لا تتسع لرقم، فتبقى دائرة تقدّم)
 				ZStack {
 					Circle()
 						.stroke(Color.white.opacity(0.25), lineWidth: 3)
